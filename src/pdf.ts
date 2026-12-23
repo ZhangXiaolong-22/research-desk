@@ -2,7 +2,8 @@ import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist'
 import worker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 GlobalWorkerOptions.workerSrc = worker
 export function loadPdf(source: any) {
-  const base = location.origin + '/api/pdf/'
+  const base =
+    location.origin + (import.meta.env.MODE === 'web' ? import.meta.env.BASE_URL + 'pdf/' : '/api/pdf/')
   return getDocument({
     ...source,
     cMapUrl: base + 'cmaps/',

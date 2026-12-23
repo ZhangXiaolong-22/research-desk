@@ -8,9 +8,7 @@ export type ChromeTranslator = {
   destroy(): void
 }
 type TranslatorAPI = {
-  availability(
-    options: typeof pair,
-  ): Promise<'available' | 'downloadable' | 'downloading' | 'unavailable'>
+  availability(options: typeof pair): Promise<'available' | 'downloadable' | 'downloading' | 'unavailable'>
   create(
     options: typeof pair & { signal: AbortSignal; monitor: (m: DownloadMonitor) => void },
   ): Promise<ChromeTranslator>
@@ -99,7 +97,7 @@ export async function openTranslator(signal: AbortSignal, report: (percent: numb
   } catch (error: any) {
     signal.throwIfAborted()
     if (error.name === 'TimeoutError')
-      throw Error(stage + '超时，已停止等待。请重试或使用工作台已下载的语言包。')
+      throw Error(stage + '超时，已停止等待。请检查网络及浏览器语言包后重试。')
     if (error.name === 'NotAllowedError')
       throw Error('浏览器需要你点击「重试」以启用英译中，请允许下载语言包。')
     if (error.name === 'NotSupportedError') throw Error(unavailable)
@@ -114,9 +112,7 @@ export async function translateBlock(
 ): Promise<string> {
   signal.throwIfAborted()
   try {
-    const value = (
-      await bounded(signal, 25000, (inner) => session.translate(text, { signal: inner }))
-    ).trim()
+    const value = (await bounded(signal, 25000, (inner) => session.translate(text, { signal: inner }))).trim()
     signal.throwIfAborted()
     // Names, units, and mathematical expressions may legitimately stay in English.
     if (!value) throw Error('Empty translation')

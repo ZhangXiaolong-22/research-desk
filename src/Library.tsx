@@ -1,3 +1,4 @@
+import { fileUrl, web } from './ui'
 import { useState, useRef, useEffect, lazy, Suspense } from 'react'
 import { useParams, useLocation } from 'react-router-dom'
 import {
@@ -87,9 +88,7 @@ export function Library({ paper = false }) {
   }, [])
   const update = (d) => set({ ...f, page: 1, ...d })
   const param = (k) => ({ value: f[k], onChange: (e) => update({ [k]: e.target.value }) })
-  const fields = s.fields.filter(
-      (a) => !a.archived && (paper ? a.scope === 'paper' : a.scope !== 'paper'),
-    ),
+  const fields = s.fields.filter((a) => !a.archived && (paper ? a.scope === 'paper' : a.scope !== 'paper')),
     visible = fields.filter((a) => a.visible)
   const live = source.filter((a) => !!(paper ? a.archived : a.voided) === !!f.archive)
   const filtered = live.filter((a) => {
@@ -106,20 +105,14 @@ export function Library({ paper = false }) {
       return (
         (!f.topic || (a.topic?.trim() || '未分类') === f.topic) &&
         (!f.status || (f.status === '待精读' ? a.status !== '已读' : a.status === f.status)) &&
-        (!f.category ||
-          words(a.categories).some((c) => c === f.category || c.startsWith(f.category + ' / ')))
+        (!f.category || words(a.categories).some((c) => c === f.category || c.startsWith(f.category + ' / ')))
       )
-    return (
-      (!f.status || a.tag === f.status) && (!f.from || a.date >= f.from) && (!f.to || a.date <= f.to)
-    )
+    return (!f.status || a.tag === f.status) && (!f.from || a.date >= f.from) && (!f.to || a.date <= f.to)
   })
-  if (f.order)
-    filtered.sort((a, b) => String(b[f.order] || '').localeCompare(String(a[f.order] || ''), 'zh'))
+  if (f.order) filtered.sort((a, b) => String(b[f.order] || '').localeCompare(String(a[f.order] || ''), 'zh'))
   const page = Math.min(f.page, Math.max(1, Math.ceil(filtered.length / 10))),
     rows = filtered.slice((page - 1) * 10, page * 10)
-  const selected = f.selected
-      .map((id) => (paper ? live : source).find((a) => a.id === id))
-      .filter(Boolean),
+  const selected = f.selected.map((id) => (paper ? live : source).find((a) => a.id === id)).filter(Boolean),
     record = source.find((a) => a.id === id),
     trashed = paper && s.trashedPapers?.find((p) => p.id === id)
   const plans = s.plans.filter((a) => !a.executed && !a.cancelled)
@@ -213,9 +206,7 @@ export function Library({ paper = false }) {
                   </button>
                   <button
                     className="link muted"
-                    onClick={() =>
-                      confirm('确认取消这项计划？') && act('plan', { ...a, cancelled: true })
-                    }
+                    onClick={() => confirm('确认取消这项计划？') && act('plan', { ...a, cancelled: true })}
                   >
                     取消计划
                   </button>
@@ -423,13 +414,11 @@ export function Library({ paper = false }) {
                       </td>
                       <td>{a.date}</td>
                       <td className="cell">
-                        {[a.goal, a.conditions, values(a, s.fields, 'input')]
-                          .filter(Boolean)
-                          .join(' · ') || '未记录'}
+                        {[a.goal, a.conditions, values(a, s.fields, 'input')].filter(Boolean).join(' · ') ||
+                          '未记录'}
                       </td>
                       <td className="cell">
-                        {[a.result, values(a, s.fields, 'output')].filter(Boolean).join(' · ') ||
-                          '未记录'}
+                        {[a.result, values(a, s.fields, 'output')].filter(Boolean).join(' · ') || '未记录'}
                       </td>
                       <td>{a.tag ? <span className="pill">{a.tag}</span> : '—'}</td>
                       <td className="cell">{a.issue || '—'}</td>
@@ -468,9 +457,7 @@ export function Library({ paper = false }) {
                 page,
                 Math.max(
                   1,
-                  Math.ceil(
-                    filtered.filter((item) => !deleting.some((p) => p.id === item.id)).length / 10,
-                  ),
+                  Math.ceil(filtered.filter((item) => !deleting.some((p) => p.id === item.id)).length / 10),
                 ),
               ),
             }))
@@ -653,12 +640,7 @@ function RecycleBin({ close }) {
               <button type="button" className="soft" disabled={!!pending} onClick={() => restore(p)}>
                 {pending === p.id ? '恢复中…' : '恢复'}
               </button>
-              <button
-                type="button"
-                className="deleteSelected"
-                disabled={!!pending}
-                onClick={() => select(p)}
-              >
+              <button type="button" className="deleteSelected" disabled={!!pending} onClick={() => select(p)}>
                 彻底删除
               </button>
             </div>
@@ -692,18 +674,7 @@ function Compare({ items, paper, fields, close }) {
     )
   const labels = paper
     ? ['作者', '年份', '来源', 'DOI', '主主题', '关键词', '笔记']
-    : [
-        '实际日期',
-        '目标',
-        '固定条件',
-        '过程',
-        '结果',
-        '问题',
-        '改进',
-        '下一步计划',
-        '结果标签',
-        '依据文献',
-      ]
+    : ['实际日期', '目标', '固定条件', '过程', '结果', '问题', '改进', '下一步计划', '结果标签', '依据文献']
   const cols = paper
     ? ['authors', 'year', 'journal', 'doi', 'topic', 'keywords', 'notes']
     : ['date', 'goal', 'conditions', 'process', 'result', 'issue', 'improve', 'next', 'tag', 'papers']
@@ -763,11 +734,7 @@ function Compare({ items, paper, fields, close }) {
                     {head[i]}
                   </button>
                   {a.pdfId && (
-                    <button
-                      className="link"
-                      type="button"
-                      onClick={() => open('/papers/' + a.id + '/read')}
-                    >
+                    <button className="link" type="button" onClick={() => open('/papers/' + a.id + '/read')}>
                       阅读
                     </button>
                   )}
@@ -902,9 +869,7 @@ export function PaperEdit({ item, close }) {
 }
 function inherit(a, fields) {
   const select = (values) =>
-    Object.fromEntries(
-      fields.filter((f) => f.scope === 'input').map((f) => [f.id, values?.[f.id] ?? '']),
-    )
+    Object.fromEntries(fields.filter((f) => f.scope === 'input').map((f) => [f.id, values?.[f.id] ?? '']))
   return {
     values: select(a.values),
     units: { ...a.units },
@@ -1075,7 +1040,7 @@ export function RecordEdit({ item, plan, close }) {
       {s.files
         .filter((f) => d.id && f.experiment === d.id)
         .map((f) => (
-          <a className="row" key={f.id} href={'/api/file/' + f.id + '?download=1'}>
+          <a className="row" key={f.id} href={fileUrl(f.id) + (web ? '' : '?download=1')} download={f.name}>
             <Paperclip />
             {f.name}
           </a>

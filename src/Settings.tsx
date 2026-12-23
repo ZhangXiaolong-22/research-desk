@@ -1,3 +1,4 @@
+import { web } from './ui'
 import { useState } from 'react'
 import {
   ChevronUp,
@@ -74,9 +75,7 @@ export function Project({ initial = false }) {
             <Field {...field} label="研究问题" k="question" area full placeholder="希望回答哪些问题？" />
             <Field {...field} label="关键词" k="keywords" placeholder="用逗号分隔" />
             <Field {...field} label="当前阶段" k="stage" placeholder="填写当前进展" />
-            {!initial && (
-              <Field {...field} label="记录模块名称" k="recordName" maxLength={18} required />
-            )}
+            {!initial && <Field {...field} label="记录模块名称" k="recordName" maxLength={18} required />}
           </>
         )}
       </div>
@@ -93,22 +92,28 @@ export function Project({ initial = false }) {
         <div className="intro">
           <section className="splash">
             <div className="brand">
-              <img src="/logo.svg" />
+              <img src={import.meta.env.BASE_URL + 'logo.svg'} />
               研迹<span>课题工作台</span>
             </div>
             <div className="pitch">
               <h1>把研究进展放在一起</h1>
               <p>整理文献、记录过程，写作时随时回到证据。</p>
             </div>
-            <img className="art" src="/desk.svg" alt="" />
+            <img className="art" src={import.meta.env.BASE_URL + 'desk.svg'} alt="" />
             <div className="inline local">
               <ShieldCheck />
-              数据仅保存在这台电脑上
+              {web ? '免费网页版 · 无需注册' : '数据仅保存在这台电脑上'}
             </div>
           </section>
           <section className="setup">
             <h1>创建我的课题</h1>
             <p>只需填写课题名称，其他信息可随时修改。</p>
+            {web && (
+              <div className="hint">
+                <ShieldCheck />{' '}
+                资料仅保存在当前浏览器，不会同步到云端。请避免无痕模式，清除网站数据或换设备前请导出备份。
+              </div>
+            )}
             {form}
             <button className="link muted" onClick={() => go('/restore')}>
               <FolderOpen />
@@ -145,9 +150,11 @@ export function Project({ initial = false }) {
           </section>
           <section className="panel pad">
             <h2>
-              <HardDrive /> 本机数据目录
+              <HardDrive /> {web ? '浏览器存储' : '本机数据目录'}
             </h2>
-            <p className="path">{s.dir}</p>
+            <p className="path">
+              {web ? '资料保存在当前浏览器，清除网站数据会删除本地资料，请定期备份。' : s.dir}
+            </p>
             <button onClick={() => go('/backup')}>导出与备份</button>
           </section>
         </aside>
@@ -203,12 +210,7 @@ export function Manage({ scope = 'paper', close }: any) {
     >
       <div className="tabs">
         {Object.entries(scopes).map(([key, v]) => (
-          <button
-            type="button"
-            key={key}
-            className={tab === key ? 'active' : ''}
-            onClick={() => choose(key)}
-          >
+          <button type="button" key={key} className={tab === key ? 'active' : ''} onClick={() => choose(key)}>
             {v}
           </button>
         ))}

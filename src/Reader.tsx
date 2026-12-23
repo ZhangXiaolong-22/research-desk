@@ -1,3 +1,4 @@
+import { fileUrl, web } from './ui'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { TextLayer } from 'pdfjs-dist'
 import { useParams, useSearchParams } from 'react-router-dom'
@@ -26,9 +27,7 @@ export default function Reader() {
   const [version, select] = useState(params.get('file') || p?.pdfId)
   const f = files.find((x) => x.id === version)
   if (!p || !f) return <button onClick={() => close('/papers')}>未找到原文，返回文献库</button>
-  return (
-    <Book key={version} {...{ p, files, f, select }} initial={Number(params.get('page')) || f.page} />
-  )
+  return <Book key={version} {...{ p, files, f, select }} initial={Number(params.get('page')) || f.page} />
 }
 function Book({ p, files, f, select, initial }) {
   const { s, close, act, tell } = useDesk()
@@ -86,7 +85,7 @@ function Book({ p, files, f, select, initial }) {
     } else show(!notes)
   }
   const marks = s.marks.filter((a) => a.file === f.id),
-    url = '/api/file/' + f.id
+    url = fileUrl(f.id)
   useEffect(() => {
     let alive = true
     const task = loadPdf({ url })
@@ -185,8 +184,7 @@ function Book({ p, files, f, select, initial }) {
   useEffect(() => {
     if (!active) return
     const handle = setTimeout(
-      () =>
-        document.getElementById('hl-' + active)?.scrollIntoView({ block: 'center', inline: 'nearest' }),
+      () => document.getElementById('hl-' + active)?.scrollIntoView({ block: 'center', inline: 'nearest' }),
       180,
     )
     return () => clearTimeout(handle)
@@ -300,7 +298,7 @@ function Book({ p, files, f, select, initial }) {
           添加笔记
         </button>
         <button onClick={toggleNotes}>标注 {marks.length}</button>
-        <a className="btn" href={url + '?download=1'}>
+        <a className="btn" href={web ? url : url + '?download=1'} download={f.name}>
           <Download />
           原文
         </a>

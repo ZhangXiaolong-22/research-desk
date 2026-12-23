@@ -27,7 +27,22 @@ import {
   ImagePlus,
   FilePenLine,
 } from 'lucide-react'
-import { Header, Modal, Empty, Field, Add, useDesk, Row, remember, preference, paperSources } from './ui'
+import {
+  api,
+  download,
+  web,
+  fileUrl,
+  Header,
+  Modal,
+  Empty,
+  Field,
+  Add,
+  useDesk,
+  Row,
+  remember,
+  preference,
+  paperSources,
+} from './ui'
 import {
   bibliography,
   count,
@@ -93,7 +108,13 @@ function token(name, inline) {
 const extensions = [
   StarterKit.configure({ link: false }),
   TableKit,
-  Image,
+  web
+    ? Image.extend({
+        renderHTML({ HTMLAttributes }) {
+          return ['img', { ...HTMLAttributes, src: fileUrl(HTMLAttributes.src?.split('/').pop()) }]
+        },
+      })
+    : Image,
   token('cite', true),
   token('result', false),
   token('mathInline', true),
@@ -116,7 +137,7 @@ function Preview({ node: n, refs }: any) {
       </div>
     )
   if (n.type.startsWith('math')) return <span dangerouslySetInnerHTML={{ __html: formula(a) }} />
-  if (n.type === 'image') return <img src={n.attrs.src} />
+  if (n.type === 'image') return <img src={web ? fileUrl(n.attrs.src?.split('/').pop()) : n.attrs.src} />
   if (n.type === 'table')
     return (
       <table>
@@ -416,10 +437,7 @@ function Workspace({ doc, chapter, create }) {
   return (
     <div className="writer">
       <Header title="写作任务">
-        <button
-          className={'link ' + (status.includes('失败') ? 'danger' : 'muted')}
-          onClick={() => save()}
-        >
+        <button className={'link ' + (status.includes('失败') ? 'danger' : 'muted')} onClick={() => save()}>
           {status}
         </button>
         <button
@@ -452,11 +470,7 @@ function Workspace({ doc, chapter, create }) {
         <button title="切换目录" className="icon" onClick={() => fold(!left)}>
           <PanelLeft />
         </button>
-        <select
-          aria-label="写作任务"
-          value={doc.id}
-          onChange={(e) => leave('/writing/' + e.target.value)}
-        >
+        <select aria-label="写作任务" value={doc.id} onChange={(e) => leave('/writing/' + e.target.value)}>
           {s.docs.map((d) => (
             <option key={d.id} value={d.id}>
               {d.name}
@@ -596,10 +610,7 @@ function Workspace({ doc, chapter, create }) {
                 </div>
               ))}
             </div>
-            <div
-              className="wordCount"
-              title="每个汉字、连续英文单词或数字计 1，忽略标点、引用序号与文末题录"
-            >
+            <div className="wordCount" title="每个汉字、连续英文单词或数字计 1，忽略标点、引用序号与文末题录">
               全文 {docCount(combined)} 字
             </div>
           </section>
@@ -762,9 +773,7 @@ function Workspace({ doc, chapter, create }) {
                             </button>
                             <button
                               className="soft"
-                              onClick={() =>
-                                insert({ type: 'cite', attrs: { data: citation(p, page) } })
-                              }
+                              onClick={() => insert({ type: 'cite', attrs: { data: citation(p, page) } })}
                             >
                               插入引用
                             </button>
@@ -809,9 +818,7 @@ function Workspace({ doc, chapter, create }) {
                     ))}
                   {tab === 3 &&
                     matches(s.marks.filter((m) => m.use)).map((m) => {
-                      const p = s.papers.find(
-                        (p) => p.id === s.files.find((f) => f.id === m.file)?.paper,
-                      )
+                      const p = s.papers.find((p) => p.id === s.files.find((f) => f.id === m.file)?.paper)
                       if (!p) return null
                       return (
                         <article key={m.id}>
@@ -878,9 +885,7 @@ function Workspace({ doc, chapter, create }) {
           label="确认插入"
           disabled={!popup.keys.length ? '请选择内容' : ''}
           onClose={() => dialog(null)}
-          onSave={() =>
-            insert({ type: 'result', attrs: { data: snapshot(popup.e, s.fields, popup.keys) } })
-          }
+          onSave={() => insert({ type: 'result', attrs: { data: snapshot(popup.e, s.fields, popup.keys) } })}
         >
           {resultRows(popup.e, s.fields).map(([k, t, v]) => (
             <label className="checkRow" key={k}>
@@ -961,9 +966,7 @@ function Workspace({ doc, chapter, create }) {
               <button
                 type="button"
                 onClick={() =>
-                  open(
-                    '/papers/' + paper.id + '/read?file=' + lookup.pdfId + '&page=' + (lookup.page || 1),
-                  )
+                  open('/papers/' + paper.id + '/read?file=' + lookup.pdfId + '&page=' + (lookup.page || 1))
                 }
               >
                 跳到原文
@@ -984,11 +987,28 @@ function Workspace({ doc, chapter, create }) {
             </p>
           ))}
           <div className="row">
-            {['docx', 'md'].map((t) => (
-              <a className="btn primary" key={t} href={'/api/export/' + doc.id + '/' + t}>
-                {t === 'md' ? 'Markdown' : 'DOCX'}
-              </a>
-            ))}
+            {['docx', 'md'].map((t) =>
+              web ? (
+                <button
+                  className="primary"
+                  key={t}
+                  onClick={async () => {
+                    try {
+                      const { name, blob } = await api('export/' + doc.id + '/' + t)
+                      download(name, blob)
+                    } catch (e: any) {
+                      tell(e.message)
+                    }
+                  }}
+                >
+                  {t === 'md' ? 'Markdown' : 'DOCX'}
+                </button>
+              ) : (
+                <a className="btn primary" key={t} href={'/api/export/' + doc.id + '/' + t}>
+                  {t === 'md' ? 'Markdown' : 'DOCX'}
+                </a>
+              ),
+            )}
           </div>
         </Modal>
       )}

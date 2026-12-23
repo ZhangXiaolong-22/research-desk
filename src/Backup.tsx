@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Header, api, download, useDesk } from './ui'
+import { Header, api, download, web, useDesk } from './ui'
 import { ShieldCheck, Download, FolderUp, DatabaseBackup, ArrowLeft } from 'lucide-react'
 export default function Backup({ restore = false }) {
   const { s, n, tell, go } = useDesk(),
@@ -20,6 +20,11 @@ export default function Backup({ restore = false }) {
     }
   }
   async function backup() {
+    if (web) {
+      download('课题备份-' + Date.now() + '.zip', await api('backup'))
+      tell('已生成完整备份')
+      return
+    }
     const r = await fetch('/api/backup')
     if (!r.ok) throw Error((await r.json()).error)
     download('课题备份-' + Date.now() + '.zip', await r.blob())
@@ -29,7 +34,10 @@ export default function Backup({ restore = false }) {
     if (replace && !confirm('将自动备份当前库，然后替换。确定继续？')) return
     const v = await api('commit', { token: preview.token, replace, confirmed: replace })
     if (v.backup) alert('替换前的备份已保存至 ' + v.backup)
-    location.replace('/overview')
+    if (web) {
+      location.hash = '/overview'
+      location.reload()
+    } else location.replace('/overview')
   }
   const m = preview?.manifest
   return (
@@ -54,6 +62,11 @@ export default function Backup({ restore = false }) {
           <ShieldCheck />
           备份可能包含未发表成果，请妥善保管。建议定期保存到另一块磁盘。
         </div>
+        {web && (
+          <p>
+            资料只保存在当前浏览器。清除网站数据或换设备前，请下载完整备份。导入会新建独立副本，保留原资料库。
+          </p>
+        )}
         {!restore ? (
           <>
             <h3>{s.project.name}</h3>
@@ -75,10 +88,8 @@ export default function Backup({ restore = false }) {
               {m.counts.files}　标注 {m.counts.marks}　译文 {m.counts.translations || 0} 段　计划{' '}
               {m.counts.plans}
             </p>
-            <p>
-              {preview.conflict ? '当前库已有资料。将切换到独立副本，原库保留在 ' + s.dir : '当前库为空'}
-            </p>
-            {preview.conflict && (
+            <p>{preview.conflict ? '当前库已有资料。将切换到独立副本，原库保留在 ' + s.dir : '当前库为空'}</p>
+            {!web && preview.conflict && (
               <label className="checkRow">
                 <input type="checkbox" checked={replace} onChange={(e) => mode(e.target.checked)} />
                 先自动备份，再替换当前库
@@ -114,6 +125,30 @@ export default function Backup({ restore = false }) {
               {busy ? '验证中…' : '验证备份'}
             </button>
           </div>
+        )}
+        {web && !restore && s.libraries.length > 1 && (
+          <>
+            <h3>切换资料库</h3>
+            <p>切换前请保存正在编辑的内容。</p>
+            {s.libraries
+              .filter((v) => v.id !== s.library)
+              .map((v) => (
+                <div className="row" key={v.id}>
+                  <button
+                    disabled={busy}
+                    onClick={() =>
+                      run(async () => {
+                        await api('switch', { id: v.id })
+                        location.reload()
+                      })
+                    }
+                  >
+                    切换到 {v.name}
+                  </button>
+                  <small>{new Date(v.created).toLocaleString()}</small>
+                </div>
+              ))}
+          </>
         )}
         {err && <p className="warning">{err}</p>}
       </section>

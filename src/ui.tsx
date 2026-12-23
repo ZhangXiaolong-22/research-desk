@@ -19,7 +19,12 @@ export const today = () => {
   const d = new Date()
   return new Date(+d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 }
+export const web = import.meta.env.MODE === 'web'
+const urls = new Map<string, string>()
+export const fileUrl = (id) => (web ? urls.get(id) || '' : '/api/file/' + id)
 export async function api(url, data?: any, files: File[] = [], signal?: AbortSignal) {
+  if (import.meta.env.MODE === 'web')
+    return (await import('../web/client.js')).request(url, data, files, signal, urls)
   let body: any,
     headers: any = { 'x-desk': 'local', 'x-library': window['deskId'] || '' }
   if (files.length) {

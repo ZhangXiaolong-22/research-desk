@@ -1,3 +1,4 @@
+import { fileUrl } from './ui'
 import { useState, useRef, useEffect } from 'react'
 import { BookOpen, FileUp, X, ScanText, Undo2 } from 'lucide-react'
 import { loadPdf, pdfError } from './pdf'
@@ -93,7 +94,7 @@ export default function UploadPDF({ d, set, file, upload, manual, setRecognizing
     info('正在本机识别基础题录…')
     let done = false
     try {
-      const source = f ? { data: await f.arrayBuffer() } : { url: '/api/file/' + d.pdfId }
+      const source = f ? { data: await f.arrayBuffer() } : { url: fileUrl(d.pdfId) }
       if (!active()) return
       const loader = loadPdf(source)
       task.current = loader
@@ -191,10 +192,7 @@ export default function UploadPDF({ d, set, file, upload, manual, setRecognizing
   const canUndo = Object.keys(fills).some((k) => !manual.current.has(k) && d[k] === fills[k].value)
   const sources = items.filter(
     (a) =>
-      ['topic', 'tags'].includes(a.k) &&
-      fills[a.k] &&
-      !manual.current.has(a.k) &&
-      typeof a.page === 'string',
+      ['topic', 'tags'].includes(a.k) && fills[a.k] && !manual.current.has(a.k) && typeof a.page === 'string',
   )
   return (
     <>
@@ -264,10 +262,7 @@ export default function UploadPDF({ d, set, file, upload, manual, setRecognizing
           </div>
           {sources.length > 0 && (
             <small>
-              {sources
-                .map((a) => (a.k === 'topic' ? '主主题取首个关键词' : '标签取自关键词'))
-                .join('，')}
-              。
+              {sources.map((a) => (a.k === 'topic' ? '主主题取首个关键词' : '标签取自关键词')).join('，')}。
             </small>
           )}
           {progress && <small>{progress} · 可直接保存题录</small>}
@@ -300,9 +295,7 @@ export default function UploadPDF({ d, set, file, upload, manual, setRecognizing
                                   checked={selected.includes(i)}
                                   onChange={(e) =>
                                     choose(
-                                      e.target.checked
-                                        ? [...selected, i]
-                                        : selected.filter((j) => j !== i),
+                                      e.target.checked ? [...selected, i] : selected.filter((j) => j !== i),
                                     )
                                   }
                                 />

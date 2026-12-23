@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   BrowserRouter,
+  HashRouter,
   Routes,
   Route,
   NavLink,
@@ -25,7 +26,7 @@ import {
   PanelLeftOpen,
   CheckCircle2,
 } from 'lucide-react'
-import { api, AppContext, naming } from './ui'
+import { web, api, AppContext, naming } from './ui'
 import { Project, Manage } from './Settings'
 import { Overview } from './Overview'
 import { Library } from './Library'
@@ -54,7 +55,7 @@ function App() {
     const data = await api('state')
     if (ticket === request.current) {
       if (window['deskId'] && window['deskId'] !== data.library) {
-        location.replace('/overview')
+        web ? location.reload() : location.replace('/overview')
         return data
       }
       window['deskId'] = data.library
@@ -64,7 +65,14 @@ function App() {
     return data
   }
   useEffect(() => {
-    const reload = () => refresh().catch(() => fail('无法连接本机服务，请检查服务后重试'))
+    const reload = () =>
+      refresh().catch((e) =>
+        fail(
+          web
+            ? '无法读取浏览器资料，请允许网站存储并刷新。' + e.message
+            : '无法连接本机服务，请检查服务后重试',
+        ),
+      )
     reload()
     window.addEventListener('focus', reload)
     window.addEventListener('online', reload)
@@ -109,7 +117,7 @@ function App() {
   const notice = error ? (
     <div className="toast error">
       {error}
-      <button onClick={() => refresh().catch(() => tell('请启动本机服务'))}>重试</button>
+      <button onClick={() => refresh().catch((e) => fail(web ? e.message : '请启动本机服务'))}>重试</button>
     </div>
   ) : msg ? (
     <div className="toast" role="status">
@@ -136,13 +144,13 @@ function App() {
               <button className="icon" aria-label="菜单" onClick={() => toggle(true)}>
                 <Menu />
               </button>
-              <img src="/logo.svg" />
+              <img src={import.meta.env.BASE_URL + 'logo.svg'} />
               {s.project.name}
             </div>
             {drawer && <div className="scrim" onClick={() => toggle(false)} />}
             <aside className="sidebar">
               <div className="brand">
-                <img src="/logo.svg" />
+                <img src={import.meta.env.BASE_URL + 'logo.svg'} />
                 <div>
                   <strong title={s.project.name}>{s.project.name}</strong>
                   <small>研迹 · 课题工作台</small>
@@ -161,7 +169,7 @@ function App() {
               </nav>
               <div className="sidefoot">
                 <HardDrive />
-                <span>本机存储</span>
+                <span>{web ? '浏览器存储' : '本机存储'}</span>
                 <button className="icon" aria-label="收起或展开导航" onClick={() => fold(!collapsed)}>
                   {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
                 </button>
@@ -200,8 +208,9 @@ function SettingsFields({ close }) {
   const { scope } = useParams()
   return <Manage scope={scope} close={close} />
 }
+const Router = web ? HashRouter : BrowserRouter
 createRoot(document.getElementById('root')!).render(
-  <BrowserRouter>
+  <Router>
     <App />
-  </BrowserRouter>,
+  </Router>,
 )
