@@ -1,0 +1,285 @@
+.writer {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 50px);
+  min-height: 490px;
+}
+.writerHead,
+.toolbar,
+.columns {
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+}
+.writerHead {
+  align-items: center;
+  padding: 9px;
+  flex: none;
+  margin-bottom: 14px;
+}
+.writerHead input {
+  border: none;
+  font-size: 17px;
+  flex: 1;
+  font-weight: 600;
+}
+.writerHead select {
+  width: 170px;
+}
+.columns {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+.outline,
+.material {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 195px;
+}
+.outlineList,
+.materialBody,
+.compose {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+}
+.outlineList {
+  padding: 6px 9px;
+}
+.outlineList > div {
+  padding: 10px;
+  border-radius: 7px;
+  margin-bottom: 4px;
+}
+.outlineList > div.selected {
+  background: #eaf1ff;
+}
+.chapter.link {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  white-space: normal;
+  width: 100%;
+  color: #33435d;
+}
+.selected .chapter.link {
+  color: var(--blue);
+  font-weight: 600;
+}
+.chapter small {
+  font-size: 11px;
+}
+.outlineList .row {
+  gap: 0;
+  margin-top: 4px;
+}
+.outlineList .icon {
+  width: 26px;
+  height: 25px;
+}
+.outlineList .icon svg {
+  width: 14px;
+}
+.wordCount {
+  padding: 14px;
+  color: #526178;
+  border-top: 1px solid var(--line);
+}
+.compose {
+  padding: 20px 24px;
+  position: relative;
+}
+.compose .chName {
+  width: 100%;
+  font-size: 19px;
+  font-weight: 600;
+  border: none;
+  padding: 0;
+  margin-bottom: 10px;
+}
+.outlineText {
+  background: #f7f9fd;
+  width: 100%;
+  border: 0;
+  color: #526178;
+  font-size: 13px;
+}
+.toolbar {
+  position: sticky;
+  top: -20px;
+  background: white;
+  padding-block: 9px;
+  border-block: 1px solid var(--line);
+  gap: 3px;
+  margin: 14px -5px 12px;
+  flex-wrap: wrap;
+  z-index: 2;
+}
+.ProseMirror {
+  outline: none;
+  min-height: 38vh;
+  line-height: 1.85;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.ProseMirror p,
+.preview p {
+  margin: 0 0 0.85em;
+  color: #172033;
+}
+.ProseMirror img,
+.preview img {
+  max-width: 100%;
+}
+.ProseMirror p:only-child:has(> br:only-child):before {
+  content: '在这里开始写作…';
+  color: #96a2b6;
+  position: absolute;
+  pointer-events: none;
+}
+.ProseMirror table,
+.preview table {
+  white-space: normal;
+  table-layout: fixed;
+}
+.ProseMirror :is(td, th),
+.preview :is(td, th) {
+  border: 1px solid var(--line);
+  padding: 5px;
+  position: static;
+  height: auto;
+  overflow-wrap: anywhere;
+}
+.ProseMirror td p,
+.ProseMirror th p {
+  margin: 0;
+}
+.cite {
+  color: #2457d6;
+  cursor: pointer;
+  font-size: 0.85em;
+  vertical-align: super;
+}
+.resultBlock {
+  padding: 10px 13px;
+  border-left: 3px solid #6792ff;
+  background: #f5f8ff;
+  font-size: 14px;
+  cursor: pointer;
+  margin: 10px 0;
+  white-space: pre-wrap;
+}
+.ProseMirror-selectednode {
+  outline: 1px solid var(--blue);
+}
+.material {
+  flex-basis: 320px;
+}
+.material .tabs {
+  padding: 4px 14px 0;
+  justify-content: space-between;
+  gap: 9px;
+}
+.materialBody {
+  padding: 15px;
+}
+.material article {
+  padding-inline: 0;
+}
+.material article p {
+  font-size: 13px;
+  margin: 6px 0;
+}
+.material .row input {
+  width: 150px;
+}
+.material .row select {
+  max-width: 105px;
+}
+.endHint {
+  margin-top: 20px;
+  font-size: 12px;
+}
+.ref {
+  font-size: 12px;
+}
+.preview {
+  overflow-wrap: anywhere;
+}
+.math {
+  cursor: pointer;
+}
+@media (min-width: 1650px) {
+  .writer {
+    height: calc(100dvh - 60px);
+  }
+  .outline {
+    flex-basis: 220px;
+  }
+  .material {
+    flex-basis: 350px;
+  }
+  .compose {
+    padding: 24px 40px;
+  }
+}
+@media (max-width: 1249px) {
+  .material {
+    position: absolute;
+    right: 0;
+    z-index: 4;
+    top: 0;
+    bottom: 0;
+    width: min(100%, 340px);
+    box-shadow: 0 8px 24px #17203318;
+  }
+}
+@media (max-width: 900px) {
+  .writer {
+    height: calc(100dvh - 86px);
+  }
+  .outline {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 220px;
+    z-index: 3;
+    box-shadow: 0 8px 24px #17203319;
+  }
+  .writerHead {
+    gap: 5px;
+    padding: 5px;
+  }
+  .writerHead select {
+    width: 110px;
+  }
+  .writerHead input {
+    font-size: 15px;
+    padding: 4px;
+  }
+  .compose {
+    padding: 12px 14px;
+  }
+  .toolbar {
+    top: -12px;
+  }
+  .writer .pageTitle {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .writer .pageTitle .row {
+    gap: 6px;
+  }
+  .writer .pageTitle button {
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+  .writer .pageTitle button.link {
+    padding: 0;
+  }
+  .writer .pageTitle svg {
+    display: none;
+  }
+}

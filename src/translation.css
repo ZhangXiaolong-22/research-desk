@@ -1,0 +1,262 @@
+.translationToggle {
+  font-weight: 500;
+}
+.translation {
+  display: flex;
+  flex-direction: column;
+  width: 45%;
+  min-width: 0;
+  min-height: 0;
+}
+.translationHead {
+  padding: 15px 18px 12px;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  flex: none;
+}
+.translationHead .row > .icon:last-child {
+  margin-left: auto;
+}
+.translationHead .row:first-child {
+  gap: 14px;
+}
+.languagePair,
+.engineLine,
+.translationStatus,
+.translationStatus .done,
+.segmentTitle,
+.translationBlock summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.languagePair {
+  color: var(--soft);
+  font-size: 13px;
+}
+.languagePair svg {
+  width: 14px !important;
+}
+.engineLine {
+  margin: 5px 0 14px;
+  font-size: 13px;
+  color: #415682;
+  flex-wrap: wrap;
+}
+.engineLine svg {
+  width: 15px;
+  height: 15px;
+}
+.engineLine span {
+  border-left: 1px solid var(--line);
+  padding-left: 10px;
+  margin-left: 3px;
+  color: var(--soft);
+}
+.engineLine select {
+  font-size: 13px;
+  height: 32px;
+  padding: 4px 8px;
+  max-width: 100%;
+}
+.translation .warning button,
+.downloadPack button {
+  display: block;
+  margin-top: 8px;
+}
+.downloadPack {
+  margin: 14px 0;
+  background: #f4f7ff;
+  color: #284d90;
+  padding: 14px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.downloadPack progress {
+  width: 100%;
+  height: 6px;
+  margin: 12px 0 0;
+  display: block;
+  accent-color: var(--blue);
+}
+.previousTranslation {
+  margin: 9px 0;
+}
+.translationControls button:not(.icon) {
+  font-size: 13px;
+  min-height: 32px;
+  padding: 5px 12px;
+}
+.translationControls .link svg {
+  height: 13px !important;
+  width: 13px !important;
+}
+.translationBar {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+}
+.translationBar div {
+  background: #4f80eb;
+  height: 100%;
+  transition: width 0.25s;
+}
+.translationBody {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 14px 20px 26px;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.translationStatus,
+.segmentTitle {
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--soft);
+}
+.translationStatus .done {
+  color: #107e70;
+}
+.translationStatus + small {
+  margin-top: 10px;
+}
+.translationBlock {
+  padding: 18px 0 14px;
+  border-bottom: 1px solid var(--line);
+}
+.translationBlock:last-child {
+  border-bottom: none;
+}
+.translationBlock .translatedText {
+  font-size: 16px;
+  color: #172033;
+  line-height: 1.95;
+  margin: 9px 0;
+  white-space: pre-wrap;
+  user-select: text;
+}
+.segmentTitle .link {
+  font-size: 13px;
+}
+.segmentTitle small {
+  font-size: 12px;
+  color: #738298;
+}
+.translationBlock summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: #5e7294;
+  list-style: none;
+  width: fit-content;
+}
+.translationBlock details[open] svg {
+  transform: rotate(180deg);
+}
+.translationBlock details > p,
+.sourcePending {
+  background: #f5f8fd;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 14px;
+  color: #4d607d;
+  line-height: 1.7;
+  margin: 10px 0 0;
+}
+.sourcePending small {
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+.sourcePending.working small {
+  color: var(--blue);
+}
+.sourcePending.working {
+  box-shadow: inset 3px 0 #81a1fa;
+}
+.translationFooter {
+  padding: 10px 18px 12px;
+  color: #637591;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  background: #fafbfe;
+}
+.translationFocus {
+  position: absolute;
+  z-index: 2;
+  background: #3978ff2c;
+  pointer-events: none;
+  border-radius: 2px;
+}
+.bilingual .pdfArea {
+  scrollbar-gutter: stable;
+}
+.bilingual .pdfPage {
+  overflow: clip;
+}
+@media (max-width: 1250px) {
+  .translation {
+    width: 43%;
+  }
+  .bilingual .pdfArea {
+    padding: 12px;
+  }
+  .translationHead {
+    padding: 10px 13px;
+  }
+  .translationBody {
+    padding: 12px 15px 20px;
+  }
+  .translationControls {
+    gap: 6px;
+  }
+  .translationControls button:not(.icon) {
+    padding: 5px 8px;
+  }
+}
+@media (max-width: 820px) {
+  .readBody.bilingual {
+    flex-direction: column;
+    gap: 8px;
+    min-height: 500px;
+  }
+  .translation {
+    width: 100%;
+    height: 55%;
+  }
+  .translationHead {
+    padding: 6px 10px;
+  }
+  .translationHead .row:first-child {
+    gap: 10px;
+  }
+  .translationHead .row:first-child h2 {
+    font-size: 14px;
+  }
+  .translationHead .engineLine {
+    margin: 0 0 6px;
+    font-size: 12px;
+  }
+  .translationBody {
+    padding: 10px 12px 20px;
+  }
+  .translationFooter {
+    display: none;
+  }
+  .translationBlock {
+    padding: 10px 0;
+  }
+  .translationBlock .translatedText {
+    font-size: 15px;
+  }
+  .translationStatus {
+    font-size: 12px;
+  }
+  .bilingual .pdfArea {
+    padding: 8px;
+  }
+  .reader:has(.bilingual) {
+    min-height: 760px;
+  }
+}
