@@ -1,9 +1,6 @@
-import { DatabaseSync } from 'node:sqlite'
-import fs from 'node:fs'
-import path from 'node:path'
-import { createHash, randomUUID as uid } from 'node:crypto'
+import { DatabaseSync, fs, path, uid, hash, readMigration } from './runtime.js'
 import { normalizeDOI, aggregate, words, walk, convert, blank } from '../shared/logic.js'
-export const hash = (data) => createHash('sha256').update(data).digest('hex')
+export { hash }
 export const fail = (msg, status = 400) => {
   throw Object.assign(new Error(msg), { statusCode: status })
 }
@@ -48,8 +45,8 @@ export function openStore(dir) {
     db.close()
     fail('本机库版本较新，请使用相应版本的工作台')
   }
-  if (!schema) db.exec(fs.readFileSync(new URL('./001.sql', import.meta.url), 'utf8'))
-  if (schema < 2) db.exec(fs.readFileSync(new URL('./002.sql', import.meta.url), 'utf8'))
+  if (!schema) db.exec(readMigration(1))
+  if (schema < 2) db.exec(readMigration(2))
   const rows = (sql, ...args) => db.prepare(sql).all(...args)
   const run = (sql, ...args) => db.prepare(sql).run(...args)
   const one = (table, id) => {

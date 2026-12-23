@@ -1,8 +1,4 @@
-import AdmZip from 'adm-zip'
-import fs from 'node:fs'
-import path from 'node:path'
-import { inflateRawSync } from 'node:zlib'
-import { randomUUID as uid } from 'node:crypto'
+import { fs, path, uid, Buffer, readZip, createZip } from './runtime.js'
 import { check, hash, now, openStore, detect, guid, fail } from './store.js'
 import { walk } from '../shared/logic.js'
 const tables = [
@@ -28,52 +24,12 @@ const tables = [
 const limit = 512 * 1024 * 1024
 export function unpack(buf) {
   check(buf?.length <= limit && buf.readUInt32LE(0) === 0x04034b50, '需要有效的 ZIP 文件')
-  let zip
-  try {
-    zip = new AdmZip(buf)
-    check(zip.getEntryCount() <= 30000, '压缩包条目过多')
-  } catch {
-    fail('无法读取 ZIP 目录')
-  }
-  const files = new Map()
-  let size = 0
-  try {
-    for (const e of zip.getEntries()) {
-      const name = e.entryName
-      check(
-        name &&
-          !/^([/\\]|[A-Za-z]:)/.test(name) &&
-          !name.includes('\\') &&
-          !name.includes('\0') &&
-          !name.split('/').includes('..') &&
-          !files.has(name),
-        '压缩包路径不安全或有重复文件',
-      )
-      if (e.isDirectory) continue
-      size += e.header.size
-      check(
-        size <= limit && !(e.header.flags & 1) && [0, 8].includes(e.header.method),
-        '压缩包超限、已加密或格式不支持',
-      )
-      files.set(name, () => {
-        const compressed = e.getCompressedData()
-        const data =
-          e.header.method === 8
-            ? inflateRawSync(compressed, { maxOutputLength: Math.max(1, e.header.size) })
-            : compressed
-        check(data.length === e.header.size, '压缩包内容不完整')
-        return data
-      })
-    }
-  } catch (e) {
-    fail(e.statusCode ? e.message : '无法解析压缩包')
-  }
-  return files
+  return readZip(buf, limit, check, fail)
 }
 export function pack(db) {
   check(db.project(), '请先创建课题')
   const data = Object.fromEntries(tables.map((t) => [t, db.rows('SELECT * FROM ' + t)]))
-  const zip = new AdmZip(),
+  const zip = createZip(),
     manifest = {
       format: 'research-desk',
       version: 1,
@@ -85,7 +41,7 @@ export function pack(db) {
   let size = 0
   function add(key, buf) {
     size += buf.length
-    check(size <= limit - 1024 * 1024, '资料超过当前单包容量 511 MB，请先保留完整数据目录副本')
+    check(size <= limit - 1024 * 1024, '资料超过单包容量 511 MB，请先另存大型附件并保留当前资料库')
     zip.addFile(key, buf)
     manifest.files.push({ key, size: buf.length, hash: hash(buf) })
   }

@@ -10,8 +10,7 @@ import {
   ImageRun,
   Packer,
 } from 'docx'
-import fs from 'node:fs'
-import AdmZip from 'adm-zip'
+import { fs, createZip, Buffer } from './runtime.js'
 import { bibliography, reference, numberOf } from '../shared/logic.js'
 import { check, clean } from './store.js'
 export async function renderDocument(db, doc, format) {
@@ -30,8 +29,7 @@ export async function renderDocument(db, doc, format) {
   }
   function table(rows) {
     if (!rows.length) return
-    const line = (r) =>
-      '| ' + r.map((v) => v.replace(/\|/g, '\\|').replace(/\n/g, '<br>')).join(' | ') + ' |'
+    const line = (r) => '| ' + r.map((v) => v.replace(/\|/g, '\\|').replace(/\n/g, '<br>')).join(' | ') + ' |'
     md.push([line(rows[0]), line(rows[0].map(() => '---')), ...rows.slice(1).map(line)].join('\n'))
     children.push(
       new Table({
@@ -132,10 +130,13 @@ export async function renderDocument(db, doc, format) {
       block({ type: 'paragraph', content: [{ type: 'text', text: '[' + r.num + '] ' + reference(r) }] })
   }
   if (format === 'docx')
-    return { ext: 'docx', buf: await Packer.toBuffer(new Document({ sections: [{ children }] })) }
+    return {
+      ext: 'docx',
+      buf: Buffer.from(await Packer.toArrayBuffer(new Document({ sections: [{ children }] }))),
+    }
   const buf = Buffer.from(md.join('\n\n'))
   if (!assets.size) return { ext: 'md', buf }
-  const zip = new AdmZip()
+  const zip = createZip()
   zip.addFile('全文.md', buf)
   for (const [k, v] of assets) zip.addFile(k, v)
   return { ext: 'zip', buf: zip.toBuffer() }
