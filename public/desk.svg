@@ -1,0 +1,15 @@
+<svg viewBox="0 0 420 278" xmlns="http://www.w3.org/2000/svg" fill="none">
+<defs><linearGradient id="a" x2=".7" y2="1"><stop stop-color="#729dff"/><stop offset="1" stop-color="#2050ce"/></linearGradient><linearGradient id="b" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c6deff"/></linearGradient><pattern id="dot" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".9" fill="#86adf2"/></pattern></defs>
+<path fill="url(#dot)" opacity=".46" d="M32 75h350v155H32z"/>
+<ellipse cx="213" cy="154" rx="190" ry="63" transform="rotate(-17 213 154)" stroke="#98bafb" stroke-dasharray="5 5"/>
+<g stroke-linejoin="round" stroke-width="1.5"><path d="m58 188 136-75 164 69-138 81z" fill="#bed5ff" opacity=".55"/>
+<path d="m63 172 132-69 159 63v11l-136 79-155-72z" fill="#214eb7" stroke="#214eb7"/>
+<path d="m63 172 132-72 159 66-136 77z" fill="url(#a)" stroke="#2457d6"/>
+<path d="m76 157 123-65 141 60v14l-122 70-142-65z" fill="url(#b)" stroke="#83acfa"/>
+<path d="m76 157 123-65 141 60-122 71z" fill="white" stroke="#9ebffc"/>
+<path d="M83 142q33-2 69 17t66 61L330 150q-21-42-52-57t-82-14Z" fill="url(#b)" stroke="#739ff5"/>
+<path d="M83 142q33-3 69 17l112-68q-26-20-68-12z" fill="#fff" stroke="#9bbcff"/>
+<path d="m117 136 79-43m-60 47 73-41m-56 47 76-44m-42 66 65-41m-57 50 68-43m-59 52 46-29" stroke="#a2c4ff" stroke-width="4"/>
+<g transform="translate(221 21) skewY(12)"><rect width="103" height="76" rx="10" fill="white" stroke="#92b5f9"/><path d="m14 56 22-25 16 9 33-25" stroke="#2461e5" stroke-width="4"/><circle cx="36" cy="31" r="4" fill="#578ef7"/><circle cx="85" cy="15" r="5" fill="#1bbba6"/><path d="M14 63h76" stroke="#c6d7f6"/></g>
+<g transform="translate(77 52) skewY(-15)"><rect width="74" height="57" rx="7" fill="url(#a)"/><path d="M14 18h42M14 28h32M14 38h21" stroke="#fff" stroke-width="4"/></g>
+<circle cx="362" cy="105" r="6" fill="#5083ed"/><circle cx="56" cy="216" r="5" fill="#2457d6"/><path d="M182 22v18m-9-9h18m156 170v20m-10-10h20" stroke="#679bf9" stroke-width="3"/></g></svg>
