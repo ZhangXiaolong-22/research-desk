@@ -1,3 +1,4 @@
 * text=auto
-*.cmd text eol=crlf
+# Preserve the Windows launcher's existing CRLF bytes in clones and ZIP downloads.
+*.cmd -text
 *.png binary
